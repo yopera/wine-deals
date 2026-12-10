@@ -1,7 +1,7 @@
 {
-  "name": "Wine Deals",
-  "short_name": "Wine Deals",
-  "description": "BC Liquor Stores wine sale ranked by Vivino rating and value.",
+  "name": "Pour Decisions",
+  "short_name": "Pour Decisions",
+  "description": "BC Liquor Stores wine sale ranked by Cellar Score, Safe Pour and value.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
