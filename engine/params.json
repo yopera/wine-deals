@@ -1,0 +1,136 @@
+{
+ "algorithm": "VINTEL Score",
+ "version": "1.0.0",
+ "released": "2026-12-10",
+ "changelog": [
+  {
+   "version": "1.0.0",
+   "date": "2026-12-10",
+   "change": "First independent VINTEL engine. One-factor Bayesian measurement model over normalized sources; leave-one-out outlier down-weighting; minimum sample thresholds; confidence reported separately from quality; value model with price, wine-category and country benchmarks; algorithmic Picks."
+  },
+  {
+   "version": "0.2 (pre-VINTEL)",
+   "date": "2026-12-06",
+   "change": "Conservative ranking on the low end of the likely range."
+  },
+  {
+   "version": "0.1 (pre-VINTEL)",
+   "date": "2026-12-03",
+   "change": "Consensus score 1-10 relative to the sale; superseded by 1.0.0."
+  }
+ ],
+ "scales": {
+  "stars5": {
+   "min": 1,
+   "max": 5,
+   "label": "5-star"
+  },
+  "pts100": {
+   "min": 50,
+   "max": 100,
+   "label": "100-point"
+  },
+  "pts20": {
+   "min": 0,
+   "max": 20,
+   "label": "20-point"
+  },
+  "pts10": {
+   "min": 0,
+   "max": 10,
+   "label": "10-point"
+  }
+ },
+ "sources": [
+  {
+   "key": "cc",
+   "label": "International consumer ratings",
+   "type": "consumer",
+   "kind": "community",
+   "scale": "stars5",
+   "provenance": "Third-party consumer rating community, one-time snapshot matched by name, Nov 22-23 2026. Not re-collected; to be replaced by licensed sources.",
+   "collected": "2026-11-23",
+   "enabled": true,
+   "min_n": 5
+  },
+  {
+   "key": "rs",
+   "label": "Retailer shopper reviews",
+   "type": "consumer",
+   "kind": "community",
+   "scale": "stars5",
+   "provenance": "BC Liquor Stores product catalog (shopper reviews), sale listing Nov 22 2026.",
+   "collected": "2026-11-23",
+   "enabled": true,
+   "min_n": 3
+  },
+  {
+   "key": "pc",
+   "label": "Professional critics",
+   "type": "critic",
+   "kind": "critic",
+   "scale": "pts100",
+   "provenance": "Critic scores quoted in BC Liquor Stores product notes, with the critic's name. Retailers tend to quote only favourable scores, so this source is centred on its own average.",
+   "collected": "2026-11-23",
+   "enabled": true,
+   "min_n": 1
+  }
+ ],
+ "model": {
+  "loading_cap": 0.9,
+  "loading_floor": 0.05,
+  "critic_shrink_k": 5,
+  "outlier_z": 2.5,
+  "outlier_var_mult": 4.0,
+  "score_centre": 5.5,
+  "score_per_sd": 1.5,
+  "confidence_levels": [
+   [
+    75,
+    "High"
+   ],
+   [
+    50,
+    "Medium"
+   ],
+   [
+    25,
+    "Low"
+   ],
+   [
+    0,
+    "Insufficient"
+   ]
+  ],
+  "value_fit_max_post_var": 0.25,
+  "value_country_shrink_k": 25,
+  "value_min_confidence": 50,
+  "single_source_conf_cap": 74
+ },
+ "picks": {
+  "min_score": 6.5,
+  "min_value": 6.5,
+  "min_confidence": 50,
+  "standard_bottle_only": true,
+  "max": 24,
+  "max_per_country": 6,
+  "max_per_grape": 4,
+  "weights": {
+   "score": 0.45,
+   "value": 0.35,
+   "discount": 0.1,
+   "discovery": 0.1
+  },
+  "premium_above": 100,
+  "max_premium": 6
+ },
+ "discount": {
+  "min_pct": 1,
+  "check_above_pct": 60,
+  "reference": "Retailer's own published regular price"
+ },
+ "freshness_days": {
+  "fresh": 7,
+  "recent": 30
+ }
+}

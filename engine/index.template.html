@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>VINTEL</title>
+<meta name="claude:search" content="VINTEL is a wine intelligence app that ranks wines by its own statistical quality score, with confidence shown separately. People search and filter wines, compare Best Ranked, Best Price, Best Discount, Best Value and algorithm Picks, and open detailed wine profiles. Editorial look with serif type, neutral paper background and deep burgundy accents.">
+<meta name="description" content="VINTEL: independent wine intelligence. Quality, price, discount and value, evaluated by an open methodology.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!--HEAD-EXTRA-->
+<style>
+:root{
+  --bg:#f6f3ee; --paper:#fffdf9; --ink:#24211f; --ink2:#4a4541; --mute:#8a837c; --line:#e4ddd3; --line2:#efe9e0;
+  --wine:#6d1a2c; --wine2:#8e2a40; --wine-soft:#f1e5e4; --gold:#a8874f; --ok:#4f6b4a;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",Roboto,Arial,sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 var(--sans);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(246,243,238,.92);backdrop-filter:saturate(1.4) blur(10px);-webkit-backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:58px}
+.mark{font-family:var(--serif);font-size:22px;letter-spacing:.32em;font-weight:600;color:var(--wine)}
+.mark small{display:block;font:500 9px/1 var(--sans);letter-spacing:.24em;color:var(--mute);margin-top:2px}
+nav.main{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+nav.main::-webkit-scrollbar{display:none}
+nav.main a{padding:7px 11px;border-radius:999px;font-size:13.5px;color:var(--ink2);white-space:nowrap}
+nav.main a.on{background:var(--ink);color:var(--paper)}
+nav.main a:hover:not(.on){background:var(--line2)}
+@media(max-width:720px){.top .wrap{gap:14px}.mark{font-size:18px}.mark small{display:none}}
+/* type */
+h1,h2,h3{font-family:var(--serif);font-weight:500;letter-spacing:-.005em;margin:0}
+h1{font-size:clamp(34px,5.2vw,58px);line-height:1.05}
+h2{font-size:27px;line-height:1.15}
+h3{font-size:19px}
+.eyebrow{font:600 11px/1 var(--sans);letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.eyebrow.w{color:var(--wine)}
+.lede{font-family:var(--serif);font-size:19px;color:var(--ink2);max-width:640px}
+.mute{color:var(--mute)} .small{font-size:12.5px}
+section.blk{padding:46px 0 10px}
+.sechead{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:1px solid var(--ink);padding-bottom:10px;margin-bottom:18px}
+.sechead p{margin:6px 0 0;color:var(--mute);font-size:13.5px;max-width:620px}
+.more{font-size:13px;color:var(--wine);white-space:nowrap;border-bottom:1px solid currentColor}
+/* hero */
+.hero{padding:56px 0 18px}
+.search{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:999px;padding:6px 8px 6px 20px;margin-top:26px;max-width:720px;box-shadow:0 1px 0 rgba(0,0,0,.02),0 10px 30px -18px rgba(60,20,20,.25)}
+.search input{flex:1;border:0;background:transparent;outline:0;font-size:16px;padding:10px 0;min-width:0}
+.btn{border:0;background:var(--wine);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:22px;font-size:13px;color:var(--mute)}
+.facts b{color:var(--ink);font-weight:600}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:var(--paper);white-space:nowrap}
+.dot{width:7px;height:7px;border-radius:50%;display:inline-block}
+/* questions grid */
+.qgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-top:34px}
+.qgrid a{background:var(--paper);padding:16px 16px 18px;display:block}
+.qgrid a:hover{background:#fff}
+.qgrid .n{font-family:var(--serif);color:var(--wine);font-size:13px}
+.qgrid .t{font-family:var(--serif);font-size:18px;margin:4px 0 4px}
+.qgrid .d{font-size:12.5px;color:var(--mute);line-height:1.4}
+@media(max-width:900px){.qgrid{grid-template-columns:1fr 1fr}.qgrid a:last-child{grid-column:1/-1}}
+/* cards */
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:10px;transition:border-color .15s,transform .15s}
+.card:hover{border-color:#cfc5b8;transform:translateY(-1px)}
+.card .nm{font-family:var(--serif);font-size:18px;line-height:1.25}
+.card .meta{font-size:12.5px;color:var(--mute)}
+.card .row{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:auto}
+.why{font-size:12.5px;color:var(--ink2);border-left:2px solid var(--wine);padding-left:9px}
+.tag{font:600 10px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--wine);background:var(--wine-soft);padding:5px 7px;border-radius:4px;align-self:flex-start}
+/* score */
+.sc{font-family:var(--serif);font-size:30px;line-height:1;color:var(--wine)}
+.sc.na{font-size:13px;font-family:var(--sans);color:var(--mute);line-height:1.2}
+.sc small{font-size:12px;color:var(--mute);font-family:var(--sans);margin-left:2px}
+.price{font-weight:600}
+.price+s{color:var(--mute);font-weight:400;margin-left:6px;font-size:12.5px}
+.conf{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--ink2);white-space:nowrap}
+.bars{display:inline-flex;gap:2px}
+.bars i{width:4px;height:11px;border-radius:1px;background:var(--line)}
+.bars i.f{background:var(--ink2)}
+.c-High .bars i.f{background:var(--ink)}
+.c-Insufficient{color:var(--mute)}
+/* lists */
+.cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+@media(max-width:900px){.cols3{grid-template-columns:1fr}}
+ol.mini{list-style:none;margin:0;padding:0}
+ol.mini li{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line2)}
+ol.mini .i{font-family:var(--serif);color:var(--mute)}
+ol.mini .nm{font-family:var(--serif);font-size:15.5px;line-height:1.3}
+ol.mini .s{font-size:12px;color:var(--mute)}
+ol.mini .r{text-align:right;white-space:nowrap}
+ol.mini .big{font-family:var(--serif);font-size:19px;color:var(--wine)}
+/* table */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0}
+.toolbar select,.toolbar input{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font-size:13px;max-width:180px}
+.toolbar input[type=search]{flex:1;min-width:180px;max-width:none}
+.toolbar .num{width:92px}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs a{padding:12px 16px;font-family:var(--serif);font-size:16.5px;color:var(--mute);border-bottom:2px solid transparent;white-space:nowrap}
+.tabs a.on{color:var(--ink);border-color:var(--wine)}
+.tblwrap{overflow-x:auto;background:var(--paper);border:1px solid var(--line);border-radius:var(--r)}
+table.rk{width:100%;border-collapse:collapse;font-size:13.5px;min-width:880px}
+table.rk th{position:sticky;top:0;background:var(--paper);text-align:left;font:600 10.5px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);padding:13px 12px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+table.rk th.r,table.rk td.r{text-align:right}
+table.rk th.on{color:var(--wine)}
+table.rk th.on::after{content:" ↓"} table.rk th.on.asc::after{content:" ↑"}
+table.rk td{padding:12px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.rk tr:hover td{background:#fbf8f3}
+table.rk tr{cursor:pointer}
+table.rk .w .nm{font-family:var(--serif);font-size:15.5px;line-height:1.25}
+table.rk .w .s{font-size:12px;color:var(--mute)}
+table.rk .scc{font-family:var(--serif);font-size:19px;color:var(--wine)}
+table.rk .rkn{font-family:var(--serif);color:var(--mute);font-size:15px}
+.disc{color:var(--wine);font-weight:600}
+.mo{display:none}
+@media(max-width:720px){table.rk.main{min-width:0}table.rk.main .hm{display:none}.mo{display:inline}table.rk td,table.rk th{padding:10px 8px}table.rk .scc{font-size:17px}}
+.note{font-size:12.5px;color:var(--mute);margin:10px 2px}
+.empty{padding:40px;text-align:center;color:var(--mute)}
+/* profile */
+.prof{display:grid;grid-template-columns:1.25fr 1fr;gap:40px;padding:38px 0 10px}
+@media(max-width:900px){.prof{grid-template-columns:1fr;gap:24px}}
+.scorebox{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:24px}
+.scorebig{font-family:var(--serif);font-size:84px;line-height:.9;color:var(--wine)}
+.scorebig small{font-size:20px;color:var(--mute)}
+.rangebar{position:relative;height:30px;margin:18px 0 6px}
+.rangebar .ax{position:absolute;left:0;right:0;top:14px;height:2px;background:var(--line)}
+.rangebar .band{position:absolute;top:9px;height:12px;background:var(--wine-soft);border-radius:6px}
+.rangebar .pt{position:absolute;top:7px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:var(--wine);border:3px solid var(--paper);box-shadow:0 0 0 1px var(--wine)}
+.rangebar .tk{position:absolute;top:26px;font-size:10.5px;color:var(--mute);transform:translateX(-50%)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 18px;font-size:14px;margin:0}
+.kv dt{color:var(--mute)} .kv dd{margin:0}
+.est{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-left:6px}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px;margin-top:20px}
+.panel h3{margin-bottom:12px}
+.src{display:grid;grid-template-columns:1fr 120px 60px;gap:6px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.src:last-child{border-bottom:0}
+.src .lb{font-weight:600}
+.src .sub{font-size:12px;color:var(--mute)}
+.wbar{height:6px;background:var(--line2);border-radius:3px;overflow:hidden}
+.wbar i{display:block;height:100%;background:var(--ink2)}
+.flag{font-size:11px;color:var(--wine);font-weight:600}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:720px){.split{grid-template-columns:1fr}}
+/* methodology */
+.doc{max-width:760px;padding:40px 0 30px}
+.doc h2{margin:40px 0 12px}
+.doc p,.doc li{color:var(--ink2);font-size:15.5px}
+.doc .formula{font-family:ui-monospace,Menlo,monospace;font-size:13px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow-x:auto;color:var(--ink)}
+.doc table{border-collapse:collapse;font-size:13.5px;width:100%;margin:8px 0}
+.doc td,.doc th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left}
+/* method (light) */
+.mk-hero{padding:60px 0 20px;display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.mk-hero h1{font-size:clamp(38px,5.6vw,64px)}
+.demo{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:26px;box-shadow:0 24px 50px -34px rgba(70,20,30,.45)}
+.demo .scorebig{font-size:72px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:st}
+.step{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:22px}
+.step svg{width:42px;height:42px;stroke:var(--wine);fill:none;stroke-width:1.5}
+.step h3{margin:14px 0 6px;font-size:21px}
+.step p{margin:0;color:var(--ink2);font-size:14.5px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.two .step .big{font-family:var(--serif);font-size:44px;color:var(--wine);line-height:1;margin-top:6px}
+.prom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.prom div{padding:18px 18px 4px 0}
+.prom b{font-family:var(--serif);font-weight:500;font-size:18px;display:block;margin-bottom:4px}
+.prom span{color:var(--ink2);font-size:14px}
+.cta{background:var(--wine);color:#fff;border-radius:16px;padding:38px 34px;display:flex;justify-content:space-between;align-items:center;gap:24px;margin-top:50px}
+.cta h2{color:#fff}
+.cta p{margin:8px 0 0;color:rgba(255,255,255,.8);max-width:520px}
+.cta .btn{background:#fff;color:var(--wine);font-weight:600;padding:13px 22px;white-space:nowrap}
+.statrow{display:flex;flex-wrap:wrap;gap:10px 34px;margin-top:26px}
+.statrow div{font-size:13px;color:var(--mute)}
+.statrow b{display:block;font-family:var(--serif);font-weight:500;font-size:30px;color:var(--ink)}
+@media(max-width:900px){.mk-hero{grid-template-columns:1fr;gap:28px;padding-top:34px}.steps,.two{grid-template-columns:1fr}.prom{grid-template-columns:1fr 1fr}.cta{flex-direction:column;align-items:flex-start;padding:28px 22px}}
+/* admin */
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.kpi .v{font-family:var(--serif);font-size:28px}
+.kpi .l{font-size:12px;color:var(--mute)}
+pre.params{font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;max-height:380px}
+footer{margin-top:60px;border-top:1px solid var(--line);padding:26px 0 calc(40px + env(safe-area-inset-bottom));font-size:12.5px;color:var(--mute)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:10px 26px;justify-content:space-between}
+svg text{font-family:var(--sans)}
+/* ---------- mobile version ---------- */
+.tabbar{display:none}
+.mlist{display:none}
+.fbtn,.sortsel{display:none}
+@media(max-width:720px){
+  body{font-size:15.5px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+  .wrap{padding:0 16px}
+  nav.main{display:none}
+  .top .wrap{height:52px;justify-content:center}
+  .mark{font-size:19px}
+  .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(255,253,249,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+  .tabbar a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--mute);min-height:44px;justify-content:center;-webkit-tap-highlight-color:transparent}
+  .tabbar a svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.6}
+  .tabbar a.on{color:var(--wine)}
+  input,select,button{font-size:16px!important}
+  .hero{padding:30px 0 6px}
+  h1{font-size:34px}
+  .lede{font-size:17px}
+  .search{margin-top:18px}
+  .search .btn{padding:10px 14px}
+  .facts{gap:6px 14px;font-size:12.5px}
+  section.blk{padding:34px 0 4px}
+  h2{font-size:23px}
+  .sechead{align-items:flex-end}
+  .picks{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:2px 16px 10px;scrollbar-width:none}
+  .picks::-webkit-scrollbar{display:none}
+  .picks .card{flex:0 0 82%;scroll-snap-align:start}
+  .qgrid{margin-top:22px}
+  .qgrid a{padding:13px 13px 14px}
+  .qgrid .t{font-size:16.5px}
+  /* rankings as cards */
+  .tblwrap.desk{display:none}
+  .mlist{display:block;list-style:none;margin:0;padding:0}
+  .mlist li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:4px 10px;padding:14px 2px;border-bottom:1px solid var(--line);-webkit-tap-highlight-color:transparent}
+  .mlist li:active{background:var(--line2)}
+  .mlist .rkn{font-family:var(--serif);color:var(--mute);font-size:16px;padding-top:2px}
+  .mlist .nm{font-family:var(--serif);font-size:16.5px;line-height:1.25}
+  .mlist .s{font-size:12.5px;color:var(--mute);margin-top:3px}
+  .mlist .rt{text-align:right;white-space:nowrap}
+  .mlist .scc{font-family:var(--serif);font-size:22px;color:var(--wine);line-height:1}
+  .mlist .ln{grid-column:2/4;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:13.5px}
+  .mlist .why{grid-column:2/4;margin-top:4px}
+  .toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+  .toolbar>*{width:100%;max-width:none!important;min-width:0}
+  .toolbar input[type=search]{grid-column:1/-1;padding:11px 12px;border-radius:10px}
+  .toolbar .fx{display:none}
+  .toolbar.open .fx{display:block}
+  .toolbar.open .num{width:100%}
+  .toolbar #clr{grid-column:1/-1}
+  .fbtn,.sortsel{display:block;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px;text-align:left}
+  .fbtn b{color:var(--wine)}
+  .tabs{margin:0 -16px;padding:0 8px}
+  .tabs a{padding:12px 11px;font-size:15.5px}
+  /* profile */
+  .prof{padding-top:14px;gap:18px}
+  .prof .ttl{display:contents}
+  .prof .ttl>:not(dl){order:-2}
+  .prof .ttl>h1{font-size:30px!important}
+  .prof .side{order:-1}
+  .prof .ttl>.lede{margin-bottom:0}
+  .scorebig{font-size:68px}
+  .scorebox{padding:18px}
+  .panel{padding:16px}
+  .src{grid-template-columns:1fr 70px 40px}
+  .kv{font-size:14.5px}
+  table.bands{min-width:0!important;font-size:13px}table.bands th:nth-child(2),table.bands td:nth-child(2){display:none}
+  footer{margin-top:30px}
+  footer .wrap{flex-direction:column}
+}
+
+.chip{display:inline-block;padding:4px 10px;border:1px solid var(--line);border-radius:999px;font-size:12.5px;margin:0 6px 6px 0;background:var(--paper)}
+.regions{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.region{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.region .nm{font-family:var(--serif);font-size:17px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a href="#/" class="mark">VINTEL<small>WINE INTELLIGENCE</small></a>
+  <nav class="main" id="nav">
+    <a href="#/" data-r="home">Discover</a>
+    <a href="#/rank/ranked" data-r="rank">Rankings</a>
+    <a href="#/rank/picks" data-r="picks">Picks</a>
+    <a href="#/method" data-r="method">Method</a>
+  </nav>
+</div></header>
+<main id="app"></main>
+<nav class="tabbar" id="tabbar" aria-label="Sections">
+  <a href="#/" data-r="home"><svg viewBox="0 0 24 24"><path d="M8 3h8l-1 6a3 3 0 0 1-6 0zM12 12v8M8 21h8"/></svg>Discover</a>
+  <a href="#/rank/ranked" data-r="rank"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Rankings</a>
+  <a href="#/rank/picks" data-r="picks"><svg viewBox="0 0 24 24"><path d="m12 3 2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>Picks</a>
+  <a href="#/search" data-r="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</a>
+  <a href="#/method" data-r="method"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>Method</a>
+</nav>
+<footer><div class="wrap">
+  <div>VINTEL evaluates wines with its own open methodology. Outside sources are data inputs only. <a href="#/method" style="border-bottom:1px solid">How it works</a> · <a href="#/deeper" style="border-bottom:1px solid">Dig deeper</a></div>
+  <div><span id="ft-ver"></span> · <a href="#/admin" style="border-bottom:1px solid">Data &amp; model status</a></div>
+</div></footer>
+<script id="vt-data" type="application/json">__DATA__</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('vt-data').textContent);
+const W = D.wines, META = D.meta, BY = Object.fromEntries(W.map(w => [w.id, w]));
+const SRC = Object.fromEntries(META.sources.map(s => [s.key, s]));
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (v, d = 2) => v == null ? '—' : '$' + v.toLocaleString('en-CA', {minimumFractionDigits: d, maximumFractionDigits: d});
+const fmtN = n => n == null ? '—' : n.toLocaleString('en-CA');
+const volLabel = v => !v ? '' : v >= 1 ? (v % 1 ? v.toFixed(1) : v) + ' L' : Math.round(v * 1000) + ' ml';
+const CL = ['Insufficient', 'Low', 'Medium', 'High'];
+const today = new Date();
+const daysSince = d => Math.floor((today - new Date(d + 'T12:00:00')) / 864e5);
+function fresh(d) {
+  const n = daysSince(d), f = META.params.freshness_days;
+  const lab = n <= f.fresh ? 'Fresh' : n <= f.recent ? 'Recent' : 'Stale';
+  const col = lab === 'Fresh' ? 'var(--ok)' : lab === 'Recent' ? 'var(--gold)' : 'var(--wine)';
+  return {n, lab, html: `<span class="pill"><span class="dot" style="background:${col}"></span>${lab} · ${n} day${n === 1 ? '' : 's'} old</span>`};
+}
+const confHTML = w => {
+  const k = CL.indexOf(w.cl);
+  return `<span class="conf c-${w.cl}" title="Confidence ${w.conf}/100: how much the evidence narrows down this wine's quality"><span class="bars">${[0,1,2].map(i => `<i class="${i < k ? 'f' : ''}"></i>`).join('')}</span>${w.cl === 'Insufficient' ? 'Insufficient data' : w.cl}</span>`;
+};
+const scoreHTML = (w, big) => w.score == null || w.cl === 'Insufficient'
+  ? `<span class="sc na">Insufficient<br>data</span>`
+  : `<span class="sc"${big ? ` style="font-size:${big}px"` : ''}>${w.score.toFixed(2)}</span>`;
+const sub = w => [w.vin || 'NV', w.app || w.reg || w.ctry, w.grape || w.type, w.vol !== 0.75 ? volLabel(w.vol) : ''].filter(Boolean).map(esc).join(' · ');
+const priceHTML = w => `<span class="price">${money(w.price)}</span>${w.ref ? `<s>${money(w.ref)}</s>` : ''}`;
+const scored = w => w.score != null && w.cl !== 'Insufficient';
+
+// ---------------------------------------------------------------- ranking categories
+const CATS = {
+  ranked:   {t: 'Best Ranked', q: 'Which wines are objectively better evaluated?', d: 'Sorted by VINTEL Score. Wines with insufficient data are listed separately, never ranked low.',
+             pool: w => scored(w), sort: (a, b) => b.score - a.score || b.conf - a.conf, key: 'score'},
+  price:    {t: 'Best Price', q: 'Where can I buy it for the lowest verified price?', d: 'Lowest verified current price, compared per 750 ml so bottle sizes are comparable. Prices in CAD, in-store availability.',
+             pool: w => w.p750 && w.stores > 0, sort: (a, b) => a.p750 - b.p750, key: 'p750', asc: true},
+  discount: {t: 'Best Discount', q: 'Which wines have the best current discounts?', d: "Discount % = (regular price − current price) ÷ regular price × 100. Only shown when the retailer's own regular price is published.",
+             pool: w => w.disc, sort: (a, b) => b.disc - a.disc || b.save - a.save, key: 'disc'},
+  value:    {t: 'Best Value', q: 'Which wines offer the best quality for the money?', d: 'Quality above what comparable wines at the same price usually achieve, benchmarked by price, category and country. Not simply the cheapest.',
+             pool: w => w.rV, sort: (a, b) => a.rV - b.rV, key: 'rV', asc: true},
+  picks:    {t: 'VINTEL Picks', q: 'Which wines are worth discovering right now?', d: 'Generated by the VINTEL algorithm, not chosen by a person: high score, strong value, reliable data, current discount and lesser-known finds.',
+             pool: w => w.pick, sort: (a, b) => a.pick.n - b.pick.n, key: 'pick', asc: true},
+};
+
+// ---------------------------------------------------------------- router
+const MQ = matchMedia('(max-width:720px)');
+const mobile = () => MQ.matches;
+const routes = {home, rank, wine, method, deeper, admin, search: () => { location.replace('#/rank/ranked/'); setTimeout(() => { const i = $('.toolbar input[type=search]'); if (i) i.focus(); }, 60); }};
+function go() {
+  const h = location.hash.replace(/^#\/?/, '');
+  const [r, a, ...rest] = h.split('/');
+  const name = r || 'home';
+  const navKey = name === 'rank' && a === 'picks' ? 'picks' : name === 'deeper' ? 'method' : name;
+  document.querySelectorAll('#nav a,#tabbar a').forEach(x => x.classList.toggle('on', x.dataset.r === navKey));
+  (routes[name] || home)(decodeURIComponent(a || ''), rest.map(decodeURIComponent));
+  if (!go.keep) window.scrollTo(0, 0);
+  go.keep = false;
+}
+addEventListener('hashchange', go);
+MQ.addEventListener ? MQ.addEventListener('change', () => { go.keep = true; go(); }) : MQ.addListener(() => { go.keep = true; go(); });
+$('#ft-ver').textContent = `${META.algorithm.name} v${META.algorithm.version}`;
+
+// ---------------------------------------------------------------- home
+function home() {
+  const f = fresh(META.collected);
+  const nScored = W.filter(scored).length;
+  const picks = META.picks.map(i => BY[i]).slice(0, 8);
+  const top = (cat, n) => W.filter(CATS[cat].pool).sort(CATS[cat].sort).slice(0, n);
+  const mini = (list, right) => `<ol class="mini">${list.map((w, i) => `<li><span class="i">${i + 1}</span><a href="#/wine/${w.id}"><div class="nm">${esc(w.name)}</div><div class="s">${sub(w)}</div></a><span class="r">${right(w)}</span></li>`).join('')}</ol>`;
+  $('#app').innerHTML = `
+  <div class="wrap">
+    <div class="hero">
+      <div class="eyebrow w">Independent wine intelligence</div>
+      <h1 style="margin-top:14px;max-width:820px">Which wines are truly better, and which are worth buying now.</h1>
+      <p class="lede" style="margin-top:16px">VINTEL evaluates every wine with its own statistical model, then compares price, discount and value. Quality and confidence are always shown separately.</p>
+      <form class="search" onsubmit="event.preventDefault();location.hash='#/rank/ranked/'+encodeURIComponent(this.q.value.trim())">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8a837c" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input name="q" type="search" placeholder="Search wine, producer, region, grape or vintage" autocomplete="off">
+        <button class="btn">Search</button>
+      </form>
+      <div class="facts">
+        <span><b>${fmtN(W.length)}</b> wines tracked</span>
+        <span><b>${fmtN(nScored)}</b> with enough data to score</span>
+        <span><b>${META.sources.length}</b> evaluation sources</span>
+        <span><b>${META.retailers.length}</b> retailer</span>
+        <span>Data collected ${esc(META.collected)} ${f.html}</span>
+      </div>
+      <div class="qgrid">
+        ${Object.entries(CATS).map(([k, c], i) => `<a href="#/rank/${k}"><div class="n">0${i + 1}</div><div class="t">${c.t}</div><div class="d">${c.q}</div></a>`).join('')}
+      </div>
+    </div>
+
+    <section class="blk">
+      <div class="sechead"><div><div class="eyebrow w">Algorithm-generated</div><h2>VINTEL Picks</h2><p>${CATS.picks.d}</p></div><a class="more" href="#/rank/picks">All ${META.picks.length} picks</a></div>
+      <div class="picks">${picks.map(pickCard).join('')}</div>
+    </section>
+
+    <section class="blk">
+      <div class="cols3">
+        <div><div class="sechead"><div><h2>Best Ranked</h2></div><a class="more" href="#/rank/ranked">Full ranking</a></div>${mini(top('ranked', 6), w => `<span class="big">${w.score.toFixed(2)}</span>`)}</div>
+        <div><div class="sechead"><div><h2>Best Value</h2></div><a class="more" href="#/rank/value">Full ranking</a></div>${mini(top('value', 6), w => `<div class="price">${money(w.price)}</div><div class="s">Score ${w.score.toFixed(2)}</div>`)}</div>
+        <div><div class="sechead"><div><h2>Best Discounts</h2></div><a class="more" href="#/rank/discount">Full ranking</a></div>${mini(top('discount', 6), w => `<div class="disc">−${w.disc.toFixed(0)}%</div><div class="s">${money(w.price)}</div>`)}</div>
+      </div>
+    </section>
+
+    <section class="blk">
+      <div class="sechead"><div><h2>Price discovery</h2><p>Every scored wine by price per 750 ml (log scale) and VINTEL Score. Wines above the line deliver more quality than their price predicts. Tap a point to open the wine.</p></div><a class="more" href="#/rank/price">Lowest prices</a></div>
+      <div class="panel" style="margin-top:0">${scatter()}</div>
+      ${priceBands()}
+    </section>
+
+    <section class="blk">
+      <div class="sechead"><div><h2>Popular regions</h2><p>Where the tracked wines come from, with the median VINTEL Score of wines that have enough data.</p></div></div>
+      <div class="regions">${regions()}</div>
+    </section>
+
+    <section class="blk">
+      <div class="sechead"><div><h2>Recently added</h2><p>Wines first seen in the latest data collection.</p></div></div>
+      <p class="mute">All ${fmtN(W.length)} wines entered VINTEL in the first collection on ${esc(META.collected)}. This section will list new arrivals once a second collection has run, so it never shows an invented "new" label.</p>
+    </section>
+  </div>`;
+}
+function pickCard(w) {
+  return `<a class="card" href="#/wine/${w.id}">
+    <span class="tag">Pick ${w.pick.n} · Algorithm</span>
+    <div><div class="nm">${esc(w.name)}</div><div class="meta">${sub(w)}</div></div>
+    <div class="why">${esc(w.pick.why.join(' · '))}</div>
+    <div class="row"><div>${scoreHTML(w)}<div style="margin-top:6px">${confHTML(w)}</div></div><div style="text-align:right">${priceHTML(w)}<div class="small mute">Value ${w.val.toFixed(1)}</div></div></div>
+  </a>`;
+}
+function scatter() {
+  const pts = W.filter(w => scored(w) && w.p750 && w.cl !== 'Low');
+  const Wd = mobile() ? 400 : 1080, H = mobile() ? 330 : 340, L = 34, R = 12, T = 14, B = 34;
+  const lx = Math.log, x0 = lx(8), x1 = lx(1500);
+  const X = p => L + (lx(Math.min(1500, Math.max(8, p))) - x0) / (x1 - x0) * (Wd - L - R);
+  const Y = s => T + (10 - s) / 9 * (H - T - B);
+  const ticks = mobile() ? [10, 30, 100, 300, 1000] : [10, 20, 50, 100, 200, 500, 1000];
+  const vm = META.model.value_model;
+  let g = '';
+  for (const s of [2, 4, 6, 8, 10]) g += `<line x1="${L}" x2="${Wd - R}" y1="${Y(s)}" y2="${Y(s)}" stroke="#efe9e0"/><text x="${L - 8}" y="${Y(s) + 4}" text-anchor="end" font-size="11" fill="#8a837c">${s}</text>`;
+  for (const t of ticks) g += `<text x="${X(t)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#8a837c">$${t}</text>`;
+  // typical quality at each price (red wine, average country) from the value model
+  const sc = META.params.model, ci = vm.category_intercepts.red;
+  const line = ticks.concat([8, 1500]).sort((a, b) => a - b).map(p => [X(p), Y(Math.min(10, Math.max(1, sc.score_centre + sc.score_per_sd * (vm.slope_per_ln_price * Math.log(p) + ci))))]);
+  g += `<polyline points="${line.map(p => p.join(',')).join(' ')}" fill="none" stroke="#a8874f" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  g += pts.map(w => `<a href="#/wine/${w.id}"><circle cx="${X(w.p750).toFixed(1)}" cy="${Y(w.score).toFixed(1)}" r="${w.pick ? 5 : 3.2}" fill="${w.pick ? '#6d1a2c' : w.val >= 7 ? '#8e2a40' : '#24211f'}" fill-opacity="${w.pick ? .95 : w.val >= 7 ? .55 : .18}"><title>${esc(w.name)} — ${w.score.toFixed(2)}, ${money(w.price)}</title></circle></a>`).join('');
+  return `<svg viewBox="0 0 ${Wd} ${H}" width="100%" role="img" aria-label="Score versus price">${g}</svg>
+  <div class="small mute" style="display:flex;gap:18px;flex-wrap:wrap;margin-top:6px"><span><span class="dot" style="background:#6d1a2c"></span> VINTEL Pick</span><span><span class="dot" style="background:#8e2a40;opacity:.6"></span> Value 7+</span><span><span style="display:inline-block;width:16px;border-top:1.5px dashed #a8874f;vertical-align:middle"></span> Typical score at that price (red wine)</span><span>Wines with low or insufficient confidence are not plotted.</span></div>`;
+}
+function priceBands() {
+  const bands = [[0, 15], [15, 25], [25, 40], [40, 75], [75, 150], [150, 1e9]];
+  const rows = bands.map(([a, b]) => {
+    const ws = W.filter(w => scored(w) && w.p750 >= a && w.p750 < b);
+    const sc = ws.map(w => w.score).sort((x, y) => x - y);
+    const med = sc.length ? sc[sc.length >> 1] : null;
+    const best = ws.filter(w => w.rV).sort((x, y) => x.rV - y.rV)[0];
+    return `<tr><td>${b > 1e8 ? '$' + a + '+' : '$' + a + '–' + b}</td><td class="r">${ws.length}</td><td class="r">${med ? med.toFixed(2) : '—'}</td><td>${best ? `<a href="#/wine/${best.id}" style="border-bottom:1px solid var(--line)">${esc(best.name)}</a> <span class="mute small">${money(best.price)} · ${best.score.toFixed(2)}</span>` : '—'}</td></tr>`;
+  }).join('');
+  return `<div class="tblwrap" style="margin-top:16px"><table class="rk bands" style="min-width:600px"><thead><tr><th style="cursor:default">Price per 750 ml</th><th class="r" style="cursor:default">Scored wines</th><th class="r" style="cursor:default">Median score</th><th style="cursor:default">Best value in band</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function regions() {
+  const g = {};
+  for (const w of W) { const k = w.reg ? w.reg + '|' + w.ctry : (w.ctry || 'Unknown') + '|'; (g[k] = g[k] || []).push(w); }
+  return Object.entries(g).sort((a, b) => b[1].length - a[1].length).slice(0, 12).map(([k, ws]) => {
+    const [r, c] = k.split('|');
+    const sc = ws.filter(scored).map(w => w.score).sort((a, b) => a - b);
+    const q = r && c ? 'reg=' + encodeURIComponent(r) : 'ctry=' + encodeURIComponent(r);
+    return `<a class="region" href="#/rank/ranked//${q}"><div class="nm">${esc(r)}</div><div class="small mute">${c ? esc(c) + ' · ' : ''}${ws.length} wines · median ${sc.length ? sc[sc.length >> 1].toFixed(2) : '—'}</div></a>`;
+  }).join('');
+}
+
+// ---------------------------------------------------------------- rankings table
+const ST = {sort: null, asc: false, f: {}};
+const nf = () => ['type', 'ctry', 'reg', 'grape', 'vin', 'pmin', 'pmax', 'smin', 'cmin'].filter(k => ST.f[k]).length;
+function rank(cat, rest) {
+  cat = CATS[cat] ? cat : 'ranked';
+  const C = CATS[cat];
+  const q = rest[0] || '';
+  const extra = new URLSearchParams(rest[1] || '');
+  if (ST.cat !== cat) { ST.cat = cat; ST.sort = null; ST.limit = 100; }
+  for (const [k, v] of extra) ST.f[k] = v;
+  ST.f.q = q;
+  const opts = (key, label) => {
+    const vals = [...new Set(W.map(w => w[key]).filter(Boolean))].sort((a, b) => key === 'vin' ? b - a : String(a).localeCompare(String(b)));
+    return `<select class="fx" data-f="${key}"><option value="">${label}</option>${vals.map(v => `<option${String(ST.f[key] || '') === String(v) ? ' selected' : ''}>${esc(v)}</option>`).join('')}</select>`;
+  };
+  $('#app').innerHTML = `<div class="wrap">
+    <div style="padding:36px 0 6px"><div class="eyebrow w">${cat === 'picks' ? 'Algorithm-generated recommendations' : 'Ranking'}</div><h1 style="font-size:clamp(30px,4vw,44px);margin-top:10px">${C.t}</h1><p class="lede" style="font-size:17px;margin-top:8px">${C.d}</p></div>
+    <div class="tabs">${Object.entries(CATS).map(([k, c]) => `<a href="#/rank/${k}" class="${k === cat ? 'on' : ''}">${c.t}</a>`).join('')}</div>
+    <div class="toolbar">
+      <input type="search" data-f="q" placeholder="Search name, producer, region, grape, vintage" value="${esc(q)}">
+      <button class="fbtn" id="fbtn" type="button">Filters${nf() ? ` <b>(${nf()})</b>` : ''}</button>
+      <select class="sortsel" id="sortsel"><option value="">Sort: default</option>${COLS.filter(c => c.get && c.k !== 'conf').map(c => `<option value="${c.k}"${ST.sort === c.k ? ' selected' : ''}>Sort: ${c.t}</option>`).join('')}</select>
+      ${opts('type', 'All types')}${opts('ctry', 'All countries')}${opts('reg', 'All regions')}${opts('grape', 'All grapes')}${opts('vin', 'All vintages')}
+      <input class="num fx" data-f="pmin" inputmode="decimal" placeholder="Min $" value="${esc(ST.f.pmin || '')}">
+      <input class="num fx" data-f="pmax" inputmode="decimal" placeholder="Max $" value="${esc(ST.f.pmax || '')}">
+      <select class="fx" data-f="smin"><option value="">Any score</option>${[6, 7, 8, 9].map(s => `<option value="${s}"${ST.f.smin == s ? ' selected' : ''}>Score ${s}+</option>`).join('')}</select>
+      <select class="fx" data-f="cmin"><option value="">Any confidence</option>${['Medium', 'High'].map(s => `<option${ST.f.cmin === s ? ' selected' : ''}>${s}</option>`).join('')}</select>
+      <button class="btn ghost fx" id="clr" type="button">Clear</button>
+    </div>
+    <div id="tbl"></div>
+  </div>`;
+  $('#app').querySelectorAll('[data-f]').forEach(el => el.addEventListener(el.tagName === 'INPUT' ? 'input' : 'change', () => {
+    ST.f[el.dataset.f] = el.value; ST.limit = 100;
+    if (el.dataset.f !== 'q') $('#fbtn').innerHTML = 'Filters' + (nf() ? ` <b>(${nf()})</b>` : '');
+    if (el.dataset.f === 'q') { history.replaceState(null, '', '#/rank/' + cat + '/' + encodeURIComponent(el.value)); }
+    table(cat);
+  }));
+  $('#fbtn').onclick = () => { ST.open = !ST.open; $('.toolbar').classList.toggle('open', ST.open); };
+  if (ST.open) $('.toolbar').classList.add('open');
+  $('#sortsel').onchange = e => { const k = e.target.value; ST.sort = k || null; ST.asc = !!(COLS.find(c => c.k === k) || {}).asc; table(cat); };
+  $('#clr').onclick = () => { ST.f = {}; ST.sort = null; location.hash = '#/rank/' + cat; };
+  table(cat);
+}
+const COLS = [
+  {k: 'rank', t: 'Rank', r: 0},
+  {k: 'name', t: 'Wine', get: w => w.name.toLowerCase(), asc: true},
+  {k: 'vin', hm: 1, t: 'Vintage', get: w => w.vin || 0},
+  {k: 'reg', hm: 1, t: 'Region', get: w => (w.reg || w.ctry || '').toLowerCase(), asc: true},
+  {k: 'score', t: 'VINTEL Score', r: 1, get: w => scored(w) ? w.score : -1},
+  {k: 'conf', hm: 1, t: 'Confidence', get: w => w.conf},
+  {k: 'price', t: 'Current price', r: 1, get: w => w.p750 ?? 1e9, asc: true},
+  {k: 'disc', t: 'Discount', r: 1, get: w => w.disc || 0},
+  {k: 'rV', hm: 1, t: 'Value rank', r: 1, get: w => w.rV || 1e9, asc: true},
+];
+function match(w) {
+  const f = ST.f;
+  if (f.q) {
+    const hay = (w._s ||= [w.name, w.prod, w.ctry, w.reg, w.app, w.grape, w.type, w.vin].filter(Boolean).join(' ').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase());
+    if (!f.q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(/\s+/).filter(Boolean).every(t => hay.includes(t))) return false;
+  }
+  for (const k of ['type', 'ctry', 'reg', 'grape']) if (f[k] && w[k] !== f[k]) return false;
+  if (f.vin && String(w.vin) !== f.vin) return false;
+  if (f.pmin && !(w.price >= +f.pmin)) return false;
+  if (f.pmax && !(w.price <= +f.pmax)) return false;
+  if (f.smin && !(scored(w) && w.score >= +f.smin)) return false;
+  if (f.cmin && CL.indexOf(w.cl) < CL.indexOf(f.cmin)) return false;
+  return true;
+}
+function table(cat) {
+  const C = CATS[cat];
+  let list = W.filter(C.pool).sort(C.sort);
+  const pos = new Map(list.map((w, i) => [w.id, i + 1]));
+  list = list.filter(match);
+  if (ST.sort) { const col = COLS.find(c => c.k === ST.sort); list.sort((a, b) => { const x = col.get(a), y = col.get(b); return (x < y ? -1 : x > y ? 1 : 0) * (ST.asc ? 1 : -1); }); }
+  const shown = list.slice(0, ST.limit);
+  const insuff = cat === 'ranked' ? W.filter(w => !scored(w) && match(w)).length : 0;
+  $('#tbl').innerHTML = !list.length ? `<div class="empty">No wines match these filters.</div>` : `
+  <ol class="mlist">${mobile() ? shown.map(w => `<li data-id="${w.id}">
+    <span class="rkn">${pos.get(w.id)}</span>
+    <div><div class="nm">${esc(w.name)}</div><div class="s">${esc([w.vin || 'NV', w.reg || w.ctry, w.grape || w.type, w.vol !== 0.75 ? volLabel(w.vol) : ''].filter(Boolean).join(' · '))}</div></div>
+    <div class="rt">${scored(w) ? `<div class="scc">${w.score.toFixed(2)}</div>` : '<div class="small mute">Insufficient<br>data</div>'}</div>
+    <div class="ln"><span>${confHTML(w)}</span><span>${w.disc ? `<span class="disc">−${w.disc.toFixed(0)}%</span> ` : ''}${priceHTML(w)}</span></div>
+    ${cat === 'picks' && w.pick ? `<div class="why">${esc(w.pick.why.join(' · '))}</div>` : cat === 'value' && w.rV ? `<div class="ln small mute"><span>Value ${w.val.toFixed(1)} · rank #${w.rV}</span></div>` : ''}
+  </li>`).join('') : ''}</ol>
+  <div class="tblwrap desk"><table class="rk main"><thead><tr>${COLS.map(c => `<th data-k="${c.k}" class="${c.r ? 'r' : ''} ${c.hm ? 'hm' : ''} ${ST.sort === c.k ? 'on' + (ST.asc ? ' asc' : '') : ''}">${c.t}</th>`).join('')}</tr></thead><tbody>
+  ${shown.map(w => `<tr data-id="${w.id}">
+    <td class="rkn">${pos.get(w.id)}</td>
+    <td class="w"><div class="nm">${esc(w.name)}</div><div class="s">${esc([w.grape || w.type, w.vol !== 0.75 ? volLabel(w.vol) : '', w.pick && cat !== 'picks' ? 'VINTEL Pick' : ''].filter(Boolean).join(' · '))}<span class="mo"><br>${esc([w.vin || 'NV', w.reg || w.ctry].filter(Boolean).join(' · '))} · ${w.cl === 'Insufficient' ? 'insufficient data' : w.cl.toLowerCase() + ' confidence'}</span>${w.pick && cat === 'picks' ? `<br><span style="color:var(--wine)">${esc(w.pick.why.join(' · '))}</span>` : ''}</div></td>
+    <td class="hm">${w.vin || '<span class="mute">NV</span>'}</td>
+    <td class="hm">${esc(w.reg || '')}${w.reg ? '<br>' : ''}<span class="${w.reg ? 'mute small' : ''}">${esc(w.ctry || '—')}</span></td>
+    <td class="r">${scored(w) ? `<span class="scc">${w.score.toFixed(2)}</span>` : `<span class="mute small">Insufficient data</span>`}</td>
+    <td class="hm">${confHTML(w)}</td>
+    <td class="r">${priceHTML(w)}${w.vol !== 0.75 && w.p750 ? `<div class="small mute">${money(w.p750)} / 750 ml</div>` : ''}</td>
+    <td class="r">${w.disc ? `<span class="disc">−${w.disc.toFixed(0)}%</span>${w.discFlag ? '<div class="flag">check</div>' : ''}` : '<span class="mute">—</span>'}</td>
+    <td class="r hm">${w.rV ? '#' + w.rV : '<span class="mute">—</span>'}</td></tr>`).join('')}
+  </tbody></table></div>
+  <div class="note">${fmtN(list.length)} wines${list.length > shown.length ? `, showing ${shown.length}. <a href="javascript:void 0" id="more" style="color:var(--wine);border-bottom:1px solid">Show more</a>` : ''}${insuff ? ` · ${insuff} more wines have insufficient data to be ranked; they are not scored low, just not ranked.` : ''} · Rank = position in ${C.t}. Prices in CAD at BC Liquor Stores. Value rank only for wines with medium or high confidence.</div>`;
+  $('#tbl').querySelectorAll('th[data-k]').forEach(th => th.onclick = () => {
+    const k = th.dataset.k; if (k === 'rank') { ST.sort = null; return table(cat); }
+    const col = COLS.find(c => c.k === k);
+    if (ST.sort === k) ST.asc = !ST.asc; else { ST.sort = k; ST.asc = !!col.asc; }
+    table(cat);
+  });
+  $('#tbl').querySelectorAll('tr[data-id],li[data-id]').forEach(tr => tr.onclick = () => location.hash = '#/wine/' + tr.dataset.id);
+  const m = $('#more'); if (m) m.onclick = () => { ST.limit += 200; table(cat); };
+}
+
+// ---------------------------------------------------------------- wine profile
+function wine(id) {
+  const w = BY[id];
+  if (!w) { $('#app').innerHTML = `<div class="wrap empty">Wine not found. <a href="#/" style="color:var(--wine)">Back to Discover</a></div>`; return; }
+  const f = fresh(w.updated);
+  const ok = scored(w);
+  const tick = [1, 2.5, 5.5, 8.5, 10];
+  const pct = s => ((s - 1) / 9 * 100).toFixed(1) + '%';
+  const est = t => `<span class="est" title="${esc(t)}">estimated</span>`;
+  const same = x => x.id !== w.id && x.type === w.type;
+  const similar = W.filter(x => same(x) && scored(x) && ok && (x.grape && x.grape === w.grape || x.reg && x.reg === w.reg) && Math.abs(x.score - w.score) <= .6)
+    .sort((a, b) => Math.abs(a.score - w.score) - Math.abs(b.score - w.score)).slice(0, 5);
+  const alts = ok ? W.filter(x => same(x) && scored(x) && x.cl !== 'Low' && x.p750 < w.p750 * .8 && x.score >= w.score - .2 && (x.grape === w.grape || x.reg === w.reg || x.ctry === w.ctry))
+    .sort((a, b) => b.score - a.score || a.p750 - b.p750).slice(0, 5) : [];
+  const li = list => list.length ? `<ol class="mini">${list.map((x, i) => `<li><span class="i">${i + 1}</span><a href="#/wine/${x.id}"><div class="nm">${esc(x.name)}</div><div class="s">${sub(x)}</div></a><span class="r"><span class="big">${x.score.toFixed(2)}</span><div class="s">${money(x.price)}</div></span></li>`).join('')}</ol>` : '<p class="mute small">No comparable wines with enough data.</p>';
+  $('#app').innerHTML = `<div class="wrap">
+  <div style="padding-top:26px"><a href="javascript:history.back()" class="small mute">← Back</a></div>
+  <div class="prof">
+    <div class="ttl">
+      <div class="eyebrow">${esc([w.type, w.ctry].filter(Boolean).join(' · '))}${w.pick ? ' · <span style="color:var(--wine)">VINTEL Pick ' + w.pick.n + ' (algorithm)</span>' : ''}</div>
+      <h1 style="font-size:clamp(30px,4.4vw,48px);margin-top:12px">${esc(w.name)}</h1>
+      <p class="lede" style="font-size:17px;margin-top:8px">${esc(w.vin || 'Non-vintage')}${w.app ? ' · ' + esc(w.app) : ''}${w.reg && w.reg !== w.app ? ', ' + esc(w.reg) : ''}</p>
+      <dl class="kv" style="margin-top:22px">
+        <dt>VINTEL ID</dt><dd>${w.id}</dd>
+        <dt>Producer</dt><dd>${w.prod ? esc(w.prod) + (w.prodSrc === 'parsed' ? est('Read from the retailer product name') : '') : '<span class="mute">Not identified</span>'}</dd>
+        <dt>Country</dt><dd>${esc(w.ctry || '—')}</dd>
+        <dt>Region</dt><dd>${w.reg ? esc(w.reg) + est('Derived from the appellation in the product name') : '<span class="mute">Not recorded</span>'}</dd>
+        <dt>Appellation</dt><dd>${w.app ? esc(w.app) + est('Read from the retailer product name') : '<span class="mute">Not recorded</span>'}</dd>
+        <dt>Vintage</dt><dd>${w.vin || '<span class="mute">Non-vintage or not stated</span>'}</dd>
+        <dt>Grape</dt><dd>${esc(w.grape || '') || '<span class="mute">Not stated</span>'}</dd>
+        <dt>Style</dt><dd>${esc(w.type)}</dd>
+        <dt>Alcohol</dt><dd>${w.abv ? w.abv + '%' : '<span class="mute">Not recorded</span>'}</dd>
+        <dt>Bottle</dt><dd>${volLabel(w.vol)}</dd>
+        <dt>Data</dt><dd>Updated ${esc(w.updated)} ${f.html}</dd>
+      </dl>
+    </div>
+    <div class="side">
+      <div class="scorebox">
+        <div class="eyebrow">VINTEL Score</div>
+        ${ok ? `<div class="scorebig" style="margin-top:10px">${w.score.toFixed(2)}<small> / 10</small></div>
+        <div class="rangebar"><div class="ax"></div><div class="band" style="left:${pct(w.lo)};width:calc(${pct(w.hi)} - ${pct(w.lo)})"></div><div class="pt" style="left:${pct(w.score)}"></div>${tick.map(t => `<span class="tk" style="left:${pct(t)}">${t}</span>`).join('')}</div>
+        <div class="small mute" style="margin-top:14px">Likely range ${w.lo.toFixed(2)}–${w.hi.toFixed(2)}${w.rQ ? ` · #${w.rQ} of ${W.filter(x => x.rQ).length} ranked` : ''}</div>`
+        : `<div style="font-family:var(--serif);font-size:30px;margin-top:10px">Insufficient data</div><p class="small mute">There is not enough independent evidence to score this wine reliably. That says nothing about its quality.${w.score != null ? ` A provisional estimate of ${w.score.toFixed(2)} (range ${w.lo.toFixed(2)}–${w.hi.toFixed(2)}) is kept for reference only.` : ''}</p>`}
+        <div style="display:flex;gap:26px;flex-wrap:wrap;margin-top:18px;padding-top:16px;border-top:1px solid var(--line2)">
+          <div><div class="small mute">Confidence</div><div style="margin-top:4px">${confHTML(w)} <span class="small mute">${w.conf}/100</span></div></div>
+          <div><div class="small mute">Evaluations</div><div style="margin-top:4px">${fmtN(w.nev || 0)} <span class="small mute">from ${w.nsrc || 0} source${w.nsrc === 1 ? '' : 's'}</span></div></div>
+          <div><div class="small mute">Value</div><div style="margin-top:4px">${w.val != null && w.rV ? `${w.val.toFixed(1)} <span class="small mute">#${w.rV}</span>` : '<span class="mute small">Not rated</span>'}</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="eyebrow">Price</div>
+        <div style="display:flex;align-items:baseline;gap:12px;margin-top:8px"><span style="font-family:var(--serif);font-size:34px">${money(w.price)}</span>${w.ref ? `<s class="mute">${money(w.ref)}</s><span class="disc">−${w.disc.toFixed(1)}%</span>` : ''}</div>
+        <div class="small mute">${w.currency} · ${esc(w.retailer)} · ${w.vol !== 0.75 ? money(w.p750) + ' per 750 ml · ' : ''}${w.stores} store${w.stores === 1 ? '' : 's'} with stock${w.saleEnds && w.ref ? ' · sale ends ' + esc(w.saleEnds) : ''}${w.discFlag ? ' · <span class="flag">discount above 60%, check</span>' : ''}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="panel">
+      <h3>Evaluation breakdown</h3>
+      ${w.ev && w.ev.length ? w.ev.map(e => {
+        const s = SRC[e.s];
+        const raw = e.scale === '100-point' ? `${e.raw} points${e.by ? ' · ' + esc(e.by) : ''}` : `${e.raw} / 5 from ${fmtN(e.n)} rating${e.n === 1 ? '' : 's'}`;
+        return `<div class="src"><div><div class="lb">${esc(s.label)}${e.out ? ' <span class="flag">outlier, down-weighted</span>' : ''}</div><div class="sub">${raw} · alone would place it at ${e.pos.toFixed(1)}</div></div><div class="wbar" title="Share of the evidence"><i style="width:${e.w}%"></i></div><div class="small" style="text-align:right">${e.w.toFixed(0)}%</div></div>`;
+      }).join('') + `<p class="small mute" style="margin:12px 0 0">Bars show each source's share of the evidence behind the score; the remainder is the prior that keeps thinly evaluated wines near the middle. <a href="#/deeper" style="border-bottom:1px solid">How the score is calculated</a></p>`
+      : '<p class="mute">No independent evaluations found for this wine yet.</p>'}
+    </div>
+    <div class="panel">
+      <h3>Value</h3>
+      ${w.val != null && scored(w) ? `<p style="margin:0 0 10px">At ${money(w.p750)} per 750 ml, a comparable ${esc(w.type.toLowerCase())} from ${esc(w.ctry || 'this country')} typically scores <b>${w.expQ.toFixed(2)}</b>. This wine scores <b>${w.score.toFixed(2)}</b>.</p>
+      <div style="font-family:var(--serif);font-size:30px;color:var(--wine)">${w.val.toFixed(1)}<span class="small mute"> / 10 value</span></div>
+      <p class="small mute">${w.rV ? `Value rank #${w.rV} of ${W.filter(x => x.rV).length}.` : 'Not ranked for value because confidence is below medium.'}</p>`
+      : '<p class="mute">Value is not rated: the wine needs a score with enough data and a category with a price benchmark.</p>'}
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="panel">
+      <h3>Price comparison</h3>
+      <table class="rk" style="min-width:0"><thead><tr><th style="cursor:default">Retailer</th><th class="r" style="cursor:default">Price</th><th class="r" style="cursor:default">Regular</th><th class="r" style="cursor:default">Stores</th></tr></thead><tbody>
+      ${(w.offers || [{retailer: w.retailer, price: w.price, ref: w.ref, stores: w.stores, sku: w.sku}]).map(o => `<tr style="cursor:default"><td>${esc(o.retailer)}<div class="small mute">SKU ${esc(o.sku)}</div></td><td class="r price">${money(o.price)}</td><td class="r">${o.ref ? money(o.ref) : '—'}</td><td class="r">${o.stores}</td></tr>`).join('')}
+      </tbody></table>
+      <p class="small mute">VINTEL tracks one retailer so far. Shipping costs: not published by this retailer (in-store pickup).</p>
+    </div>
+    <div class="panel">
+      <h3>Price and discount history</h3>
+      ${histChart(w)}
+      <p class="small mute">History starts with the first collection. Each new collection adds a point; nothing is interpolated.</p>
+    </div>
+  </div>
+
+  <div class="split">
+    <div class="panel"><h3>Similar wines</h3><p class="small mute" style="margin-top:-6px">Same style and grape or region, similar score.</p>${li(similar)}</div>
+    <div class="panel"><h3>Alternatives for less</h3><p class="small mute" style="margin-top:-6px">Same style, comparable or better score, at least 20% cheaper.</p>${li(alts)}</div>
+  </div>
+  </div>`;
+}
+function histChart(w) {
+  const h = w.hist || [];
+  if (!h.length) return '<p class="mute">No price history yet.</p>';
+  const Wd = 460, H = 150, L = 60, R = 60, T = 22, B = 30;
+  const ps = h.map(x => x.p), mx = Math.max(...ps) * 1.08, mn = Math.min(...ps) * .85;
+  const Y = p => T + (mx - p) / (mx - mn) * (H - T - B);
+  const X = i => L + (h.length === 1 ? .5 : i / (h.length - 1)) * (Wd - L - R);
+  let path = h.map((x, i) => (i ? `L${X(i)},${Y(h[i - 1].p)} ` : 'M') + `${X(i)},${Y(x.p)}`).join(' ');
+  return `<svg viewBox="0 0 ${Wd} ${H}" width="100%">
+    <line x1="${L}" x2="${Wd - R}" y1="${H - B}" y2="${H - B}" stroke="#e4ddd3"/>
+    <path d="${path}" fill="none" stroke="#6d1a2c" stroke-width="2"/>
+    ${h.map((x, i) => `<circle cx="${X(i)}" cy="${Y(x.p)}" r="4" fill="${x.k === 'sale' ? '#6d1a2c' : '#24211f'}"/><text x="${X(i) + (i && x.p < h[i - 1].p ? -8 : 0)}" y="${Y(x.p) + (i && x.p < h[i - 1].p ? 4 : -9)}" text-anchor="${i && x.p < h[i - 1].p ? 'end' : 'middle'}" font-size="12" fill="#24211f">${money(x.p)}</text><text x="${X(i)}" y="${H - 10}" text-anchor="middle" font-size="11" fill="#8a837c">${x.k === 'regular' ? 'Regular price' : x.k === 'sale' ? 'Sale from Nov 22' : 'Nov 22'}</text>`).join('')}
+  </svg>${w.disc ? `<p class="small" style="margin:4px 0 0">Current discount: <span class="disc">−${w.disc.toFixed(1)}%</span> (${money(w.save)}) against the retailer's published regular price.</p>` : ''}`;
+}
+
+// ---------------------------------------------------------------- methodology
+function deeper() {
+  const m = META.model, p = META.params.model, vm = m.value_model;
+  const rel = META.sources.map(s => `<tr><td>${esc(s.label)}</td><td>${esc(s.scale)}</td><td>${fmtN(s.wines)}</td><td>${s.reliability ?? '—'}</td><td>${s.min_n}</td></tr>`).join('');
+  $('#app').innerHTML = `<div class="wrap"><article class="doc">
+  <a href="#/method" class="small mute">← How VINTEL works</a>
+  <div class="eyebrow w" style="margin-top:22px">Dig deeper · full methodology · ${esc(META.algorithm.name)} v${esc(META.algorithm.version)}</div>
+  <h1 style="font-size:clamp(32px,4.4vw,48px);margin-top:12px">How VINTEL evaluates wine</h1>
+  <p class="lede" style="margin-top:14px">VINTEL does not repeat any other site's ranking. It treats every outside rating as one noisy measurement of a wine's quality, learns how reliable each kind of measurement is, and combines them with a statistical model. The model, its parameters and its version history are published here.</p>
+
+  <h2>1. What goes in</h2>
+  <p>Each source is a data input, never an authority. VINTEL records where every data point came from and when it was collected.</p>
+  <table><thead><tr><th>Source</th><th>Scale</th><th>Wines covered</th><th>Learned reliability</th><th>Minimum sample</th></tr></thead><tbody>${rel}</tbody></table>
+  <p class="small mute">${META.sources.map(s => `<b>${esc(s.label)}:</b> ${esc(s.provenance)}`).join('<br>')}</p>
+
+  <h2>2. Normalizing rating systems</h2>
+  <p>Ratings arrive on different scales: 5 stars, 10, 20 or 100 points. Each is first converted to a common 0–1 range (for example, 100-point scores use 50–100, because almost nothing published sits below 50). That alone is not enough: a 4.0 from shoppers and a 92 from a critic do not mean the same thing. So each source is then standardized against its own distribution, which removes habitual generosity or strictness.</p>
+  <p>Critics are also centred one by one, since some critics score consistently higher than others. Each critic's offset is shrunk toward the group when they have few scores (K = ${p.critic_shrink_k}).</p>
+  <p>For consumer ratings, VINTEL separates the true spread between wines from review noise. A 3-review average is far less informative than a 3,000-review one; the noise in an average is estimated from the data and falls as 1/n.</p>
+
+  <h2>3. The VINTEL Score</h2>
+  <p>Every wine has an unobserved quality q. Each source sees a noisy, partial reflection of it:</p>
+  <div class="formula">z(source) = λ(source) · q + noise(source)<br>posterior precision = 1 + Σ λ² / var &nbsp;&nbsp; posterior mean = Σ λ·z / var ÷ precision<br>VINTEL Score = ${p.score_centre} + ${p.score_per_sd} × posterior mean, limited to 1.00–10.00</div>
+  <p>λ is the source's <b>reliability</b>: how strongly it tracks the quality that all sources share. It is learned from how much the sources agree with each other on the same wines, after removing sampling noise, and is capped at ${p.loading_cap} so no single source can become "the truth". It is not set by hand.</p>
+  <p>This is Bayesian shrinkage: a wine starts at the middle of the scale and moves only as far as its evidence justifies. Few reviews cannot inflate a score, and agreement between independent sources moves a wine further than any one source can.</p>
+  <p><b>Outliers.</b> Each source is checked against what the other sources predict. If it disagrees by more than ${p.outlier_z} standard deviations, and the other evidence is itself solid, its weight is cut by a factor of ${p.outlier_var_mult}. The wine page flags this.</p>
+  <p><b>Bias.</b> Retailers usually quote only favourable critic scores. Centring the critic source on its own average means a quoted 92 counts as ordinary for that source, not as exceptional.</p>
+
+  <h2>4. Confidence, kept separate</h2>
+  <p>Confidence answers a different question: how much the evidence has narrowed down the wine's quality.</p>
+  <div class="formula">Confidence = 100 × (1 − posterior variance)</div>
+  <p>High is ${p.confidence_levels[0][0]}+, Medium ${p.confidence_levels[1][0]}+, Low ${p.confidence_levels[2][0]}+, below that Insufficient data. A wine evaluated by a single source is capped at Medium, because agreement between evaluators cannot be checked. A wine with insufficient data is not given a low score: it is shown as "Insufficient data" and left out of the quality ranking. Each wine page also shows the likely range (±1 standard deviation), the number of independent evaluations and how fresh the data is.</p>
+  <p><b>Freshness.</b> Fresh is up to ${META.params.freshness_days.fresh} days since collection, Recent up to ${META.params.freshness_days.recent} days, Stale beyond that.</p>
+
+  <h2>5. Prices and discounts</h2>
+  <p>Prices are compared per 750 ml so that half bottles, magnums and boxes are comparable, in the retailer's currency (CAD). VINTEL shows the lowest verified price across tracked offers and retailers, with stock availability. Shipping is included when the retailer publishes it.</p>
+  <div class="formula">Discount % = (regular price − current price) ÷ regular price × 100</div>
+  <p>A discount is shown only when the reference is the retailer's own published regular price. Discounts above ${META.params.discount.check_above_pct}% are flagged for checking.</p>
+
+  <h2>6. Value</h2>
+  <p>Value is not "cheapest first". VINTEL estimates what a wine at that price usually scores, then measures how far this wine sits above or below that benchmark.</p>
+  <div class="formula">Expected quality = ${vm.slope_per_ln_price} × ln(price per 750 ml) + category effect + country effect<br>Value = quality above expectation, on the same 1–10 scale (5.5 = exactly as expected)</div>
+  <p>The benchmark is fitted on ${fmtN(vm.n_fit)} wines whose quality is well measured. Country effects are shrunk toward zero (K = ${p.value_country_shrink_k}). For value, a wine's prior is the benchmark itself, so a cheap wine with a handful of glowing reviews stays near "as expected" instead of looking like a steal. Value is ranked only for wines with at least medium confidence.</p>
+
+  <h2>7. VINTEL Picks</h2>
+  <p>Picks are generated by the algorithm, not chosen by a person. Candidates need a score of ${META.params.picks.min_score}+, value of ${META.params.picks.min_value}+, at least medium confidence, stock and a standard bottle. They are ordered by a blend of score (${META.params.picks.weights.score * 100}%), value (${META.params.picks.weights.value * 100}%), discount (${META.params.picks.weights.discount * 100}%) and discovery (${META.params.picks.weights.discovery * 100}%: wines with fewer evaluations than the median yet reliable data), with limits per country and grape for variety. Human editorial selections, if ever added, will be labelled separately.</p>
+
+  <h2>8. What VINTEL never does</h2>
+  <ul><li>Invent missing information. Unknown fields read "Not recorded".</li><li>Display fabricated reviews, prices, awards or scores.</li><li>Present another site's overall ranking as its own.</li></ul>
+  <p>Fields read from product names (appellation, region, sometimes producer) are marked <span class="est" style="margin:0">estimated</span> on wine pages.</p>
+
+  <h2>9. Version history</h2>
+  <table><thead><tr><th>Version</th><th>Date</th><th>Change</th></tr></thead><tbody>${META.algorithm.changelog.map(c => `<tr><td>${esc(c.version)}</td><td>${esc(c.date)}</td><td>${esc(c.change)}</td></tr>`).join('')}</tbody></table>
+  <p class="small mute">Every published ranking is reproducible: the same input data and the same versioned parameter file always produce the same scores. Current parameters are on the <a href="#/admin" style="border-bottom:1px solid">data &amp; model status</a> page.</p>
+  </article></div>`;
+}
+
+// ---------------------------------------------------------------- method (light, for everyone)
+function method() {
+  const demo = BY[META.picks[0]];
+  const pct = v => ((v - 1) / 9 * 100).toFixed(1) + '%';
+  const nScored = W.filter(scored).length;
+  const ic = {
+    gather: '<svg viewBox="0 0 48 48"><circle cx="12" cy="14" r="6"/><circle cx="36" cy="14" r="6"/><circle cx="24" cy="36" r="6"/><path d="M17 17l5 13M31 17l-5 13"/></svg>',
+    weigh: '<svg viewBox="0 0 48 48"><path d="M24 8v32M10 40h28M8 18h32"/><path d="M8 18l-5 11h10zM40 18l-5 11h10z"/></svg>',
+    score: '<svg viewBox="0 0 48 48"><rect x="7" y="9" width="34" height="30" rx="4"/><path d="M14 31l7-8 6 5 8-11"/></svg>'};
+  $('#app').innerHTML = `<div class="wrap">
+  <div class="mk-hero">
+    <div>
+      <div class="eyebrow w">How VINTEL works</div>
+      <h1 style="margin-top:14px">One honest score for every wine.</h1>
+      <p class="lede" style="margin-top:16px">Critics, shoppers and wine lovers rarely agree. VINTEL listens to all of them, works out who to trust, and turns it into one clear score from 1 to 10, with an honest note of how sure we are.</p>
+      <div class="statrow"><div><b>${fmtN(W.length)}</b>wines tracked</div><div><b>${fmtN(nScored)}</b>with a score</div><div><b>${META.sources.length}</b>kinds of sources</div></div>
+    </div>
+    ${demo ? `<a class="demo" href="#/wine/${demo.id}">
+      <div class="eyebrow">VINTEL Score · real example</div>
+      <div style="font-family:var(--serif);font-size:20px;margin-top:10px">${esc(demo.name)}</div>
+      <div class="small mute">${sub(demo)}</div>
+      <div class="scorebig" style="margin-top:16px">${demo.score.toFixed(2)}<small> / 10</small></div>
+      <div class="rangebar"><div class="ax"></div><div class="band" style="left:${pct(demo.lo)};width:calc(${pct(demo.hi)} - ${pct(demo.lo)})"></div><div class="pt" style="left:${pct(demo.score)}"></div></div>
+      <div style="display:flex;justify-content:space-between;gap:12px;margin-top:14px;flex-wrap:wrap"><span>${confHTML(demo)} <span class="small mute">confidence</span></span><span class="small mute">${fmtN(demo.nev)} evaluations</span></div>
+    </a>` : ''}
+  </div>
+
+  <section class="blk">
+    <div class="sechead"><div><h2>Three steps, every wine</h2></div></div>
+    <div class="steps">
+      <div class="step">${ic.gather}<h3>We gather</h3><p>Professional critic scores, shopper reviews and consumer ratings, plus prices and discounts from retailers. Every number keeps a note of where it came from.</p></div>
+      <div class="step">${ic.weigh}<h3>We weigh</h3><p>Not every opinion counts the same. VINTEL learns which sources agree with the rest, and a handful of glowing reviews can't push a wine to the top.</p></div>
+      <div class="step">${ic.score}<h3>We score</h3><p>The result is the VINTEL Score from 1 to 10. Then we compare it with the price to find real value, not just the cheapest bottle.</p></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sechead"><div><h2>Two numbers, never mixed up</h2><p>How good a wine is and how sure we are about it are different questions, so you always see both.</p></div></div>
+    <div class="two">
+      <div class="step"><div class="eyebrow">Quality</div><div class="big">VINTEL Score</div><p style="margin-top:10px">From 1 to 10. A typical wine sits around 5.5, and only a few earn 8 or more.</p></div>
+      <div class="step"><div class="eyebrow">Certainty</div><div class="big" style="display:flex;align-items:flex-end;gap:12px"><span style="display:inline-flex;gap:4px;padding-bottom:6px"><i style="width:9px;height:30px;background:var(--ink);border-radius:2px"></i><i style="width:9px;height:30px;background:var(--ink);border-radius:2px"></i><i style="width:9px;height:30px;background:var(--line);border-radius:2px"></i></span>Confidence</div><p style="margin-top:12px">High, Medium or Low. When there isn't enough information, we say "Insufficient data" and don't guess. A wine is never marked down just for being little known.</p></div>
+    </div>
+  </section>
+
+  <section class="blk">
+    <div class="sechead"><div><h2>Five questions answered</h2></div></div>
+    <div class="qgrid" style="margin-top:0">${Object.entries(CATS).map(([k, c], i) => `<a href="#/rank/${k}"><div class="n">0${i + 1}</div><div class="t">${c.t}</div><div class="d">${c.q}</div></a>`).join('')}</div>
+  </section>
+
+  <section class="blk">
+    <div class="sechead"><div><h2>Our promises</h2></div></div>
+    <div class="prom">
+      <div><b>Independent</b><span>Other sites' ratings are inputs, never our verdict.</span></div>
+      <div><b>Nothing invented</b><span>No made-up reviews, prices, awards or scores. Missing means "not recorded".</span></div>
+      <div><b>Honest discounts</b><span>Only against the retailer's own published regular price.</span></div>
+      <div><b>Open</b><span>The full method and every change to it are published.</span></div>
+    </div>
+  </section>
+
+  <div class="cta">
+    <div><h2>Want the statistics?</h2><p>See exactly how ratings are normalized, how sources earn trust, how confidence and value are calculated, and the full version history.</p></div>
+    <a class="btn" href="#/deeper">Dig deeper</a>
+  </div>
+  </div>`;
+}
+
+// ---------------------------------------------------------------- admin (read-only in phase 1)
+function admin() {
+  const d = META.diagnostics, m = META.model, f = fresh(META.collected);
+  const kpi = (v, l) => `<div class="kpi"><div class="v">${v}</div><div class="l">${l}</div></div>`;
+  $('#app').innerHTML = `<div class="wrap" style="padding-top:36px">
+    <div class="eyebrow w">Administration · read-only</div>
+    <h1 style="font-size:clamp(30px,4vw,42px);margin-top:10px">Data &amp; model status</h1>
+    <p class="mute" style="max-width:720px">This view reports the latest engine run. Editing sources, parameters and wine records needs the hosted backend planned for phase 2; until then changes are made in the versioned parameter file and the engine is re-run.</p>
+    <section class="blk"><div class="kpis">
+      ${kpi(fmtN(d.products), 'Retailer products ingested')}${kpi(fmtN(d.wines), 'Unique wines after de-duplication')}${kpi(fmtN(d.scored), 'Wines with any evaluation')}
+      ${Object.entries(d.by_confidence).map(([k, v]) => kpi(fmtN(v), k + ' confidence')).join('')}
+      ${kpi(d.outliers, 'Wines with an outlier source')}${kpi(d.duplicate_ids.length, 'Duplicate listings merged')}${kpi(d.disc_flagged, 'Discounts flagged')}
+      ${kpi(fmtN(d.no_producer), 'Producer not identified')}${kpi(fmtN(d.no_appellation), 'Appellation not recorded')}
+    </div></section>
+    <section class="blk"><div class="sechead"><div><h2>Sources &amp; ingestion</h2></div></div>
+      <div class="tblwrap"><table class="rk" style="min-width:700px"><thead><tr><th>Source</th><th>Type</th><th class="r">Wines</th><th class="r">Reliability λ</th><th>Collected</th><th>Freshness</th></tr></thead><tbody>
+      ${META.sources.map(s => `<tr style="cursor:default"><td><b>${esc(s.label)}</b><div class="small mute">${esc(s.provenance)}</div></td><td>${esc(s.type)}</td><td class="r">${fmtN(s.wines)}</td><td class="r">${s.reliability ?? '—'}</td><td>${esc(s.collected)}</td><td>${fresh(s.collected).html}</td></tr>`).join('')}
+      ${META.retailers.map(r => `<tr style="cursor:default"><td><b>${esc(r.name)}</b> <span class="small mute">(prices)</span><div class="small mute">${esc(r.feed)}</div></td><td>retailer</td><td class="r">${fmtN(r.wines)}</td><td class="r">—</td><td>${esc(r.collected)}</td><td>${fresh(r.collected).html}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="note">Agreement between sources (noise-corrected correlation on shared wines): ${Object.entries(m.agreement).map(([k, v]) => `${k.split('~').map(x => SRC[x]?.label || x).join(' ↔ ')} ${v.noise_corrected} (${v.shared_wines} wines)`).join(' · ')}</p>
+    </section>
+    <section class="blk"><div class="sechead"><div><h2>Duplicate listings merged</h2><p>Same label, vintage and bottle size listed under several SKUs; merged into one wine with several offers.</p></div></div>
+      <div class="tblwrap"><table class="rk" style="min-width:600px"><thead><tr><th>Wine</th><th>SKUs</th><th class="r">Prices</th><th>Evaluations differ</th></tr></thead><tbody>
+      ${d.duplicate_ids.map(x => `<tr data-id="${x.id}"><td>${esc(x.names[0])}</td><td>${x.skus.join(', ')}</td><td class="r">${x.prices.map(p => money(p)).join(' / ')}</td><td>${x.eval_differs ? '<span class="flag">yes, review</span>' : 'no'}</td></tr>`).join('')}
+      </tbody></table></div>
+    </section>
+    <section class="blk"><div class="sechead"><div><h2>Wines with no evaluation</h2><p>Kept in the database with price data; shown as insufficient data.</p></div></div>
+      <div>${d.no_ratings.map(n => `<span class="chip">${esc(n)}</span>`).join('')}</div>
+    </section>
+    <section class="blk"><div class="sechead"><div><h2>Model fit</h2></div></div>
+      <pre class="params">${esc(JSON.stringify(m, null, 1))}</pre>
+    </section>
+    <section class="blk"><div class="sechead"><div><h2>Parameters · v${esc(META.algorithm.version)}</h2><p>Released ${esc(META.algorithm.released)}. Any change gets a new version and a changelog entry.</p></div></div>
+      <pre class="params">${esc(JSON.stringify(META.params, null, 1))}</pre>
+    </section>
+  </div>`;
+  $('#app').querySelectorAll('tr[data-id]').forEach(tr => tr.onclick = () => location.hash = '#/wine/' + tr.dataset.id);
+}
+
+go();
+</script>
+<!--BODY-EXTRA-->
+</body>
+</html>
